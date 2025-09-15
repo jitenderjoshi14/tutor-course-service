@@ -1,5 +1,6 @@
 const  Course  = require('../models/course');
 const Category = require('../models/category'); // import Category
+const {fetchProfileForCourse} = require('../services/profile/fetchProfile')
 
 const createCourse = async (req, res) => {
   try {
@@ -159,10 +160,47 @@ const deleteCourse = async (req, res) => {
   }
 };
 
+const getCourse = async (req, res) => {
+  try {
+    const courseId = req.params.id;
+
+    if (!courseId) {
+      return res.status(400).json({ error: 'Course ID is required' });
+    }
+
+    // Find course by ID with populated category info
+    const course = await Course.findById(courseId)
+      .populate('category', 'name description')
+      .lean();
+
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
+    // Fetch creator profile details from profile service
+    const creatorProfile = await fetchProfileForCourse(course.creator);
+       // console.log(creatorProfile, "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
+
+    // Attach the enriched creator profile object to course response
+    const enrichedCourse = {
+      ...course,
+      creator: creatorProfile || course.creator, // fallback to just id if profile unavailable
+    };
+
+
+
+    res.json(enrichedCourse);
+  } catch (error) {
+    console.error('Error fetching course:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 
 module.exports = {
 createCourse,
 getAllCourses,
 editCourse,
-deleteCourse
+deleteCourse,
+getCourse
 };

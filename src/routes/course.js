@@ -8,6 +8,7 @@ router.post("/create", courseController.createCourse);
 
 // Get courses (with optional filtering)
 router.get("/courses", courseController.getAllCourses);
+router.get("/course/:id", courseController.getCourse);
 router.put("/courses/:id", courseController.editCourse);
 router.delete("/courses/:id", courseController.deleteCourse);
 
